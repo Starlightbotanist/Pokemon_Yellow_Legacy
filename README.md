@@ -125,6 +125,7 @@ These videos also provide an overview of the hack and the ideology behind it:
     - [Faster Spinners](https://github.com/PlagueVonKarma/kep-hack/commit/7c5c2a3047dd74b9ed014053172e0222b49d486b)
     - [Shorter Exp All Message](https://github.com/pret/pokered/wiki/Experience-System-&-Exp.-All-Enhancements-(Single-message,-etc))
 - Jojobear13:
+    - [Prepare sprite data before VBlank DMA, inspired by Drenn](https://github.com/jojobear13/shinpokered/commit/707164a7bb2f640e92390cabe029ef657ac5993a)
     - [Box full reminder ](https://github.com/jojobear13/shinpokered/commit/7223a046997168913e67444b509ec15462bc7ec1)
     - [Player animation is faster when running](https://github.com/jojobear13/shinpokered/commit/34b1776a54c7617f749e8ca2757721d58a59c150)
     - [Pokemon can now learn more than 1 move per level](https://github.com/jojobear13/shinpokered/commit/d3357ca3b68af11a66e4f60459cd354f65e99e39)
@@ -142,6 +143,7 @@ These videos also provide an overview of the hack and the ideology behind it:
     - [Fix No Mon Scenarios Softlock](https://github.com/pret/pokered/wiki/Fix-No-Mon-Scenarios-Softlock)
     - [Collision check when Jumping a Ledge](https://github.com/pret/pokered/wiki/Collision-check-when-Jumping-a-Ledge)
 - Vortyne:
+    - [Overworld sprite timing](https://github.com/Vortyne/pureRGB/commit/6be1f6c860978b93a5adf5a65a28ca7d0dab91cd)
     - [Multiple-level-up learnset skipping bug fix](https://github.com/Vortyne/pureRGB/commit/9c38ff4a1afb8c0773202b37c8b9068b4b9f4354)
     - [Move overworld tile anim code out of home bank](https://github.com/Vortyne/pureRGB/commit/09c037f5df39cd99fe4e13b4d5fee8ed86206e7b)
 - Pgattic:

@@ -12,11 +12,19 @@ VBlank::
 
 	ldh a, [hLoadedROMBank]
 	ld [wVBlankSavedROMBank], a
+	; Scheduled VRAM copies still read from the caller's bank.
+	ldh a, [hDelayFrameBank]
+	and a
+	call nz, BankswitchCommon
 
+	ldh a, [hOverworldFrameState]
+	add a ; carry is set while a camera frame is being built
+	jr c, .keepScroll
 	ldh a, [hSCX]
 	ldh [rSCX], a
 	ldh a, [hSCY]
 	ldh [rSCY], a
+.keepScroll
 
 	ld a, [wDisableVBlankWYUpdate]
 	and a
@@ -27,15 +35,27 @@ VBlank::
 
 	call AutoBgMapTransfer
 	call VBlankCopyBgMap
-	call RedrawRowOrColumn
+	ldh a, [hOverworldFrameState]
+	add a
+	call nc, RedrawRowOrColumn
 	call VBlankCopy
 	call VBlankCopyDouble
 	call UpdateMovingBgTiles
+	ldh a, [hOverworldFrameState]
+	add a
+	jr c, .skipOAM
 	call hDMARoutine
+	ldh a, [hOverworldFrameState]
+	and a
+	jr z, .prepareOAM
+	xor a
+	ldh [hOverworldFrameState], a
+	jr .skipOAM
+.prepareOAM
 	ld a, BANK(PrepareOAMData)
-	ldh [hLoadedROMBank], a
-	ld [MBC1RomBank], a
+	call BankswitchCommon
 	call PrepareOAMData
+.skipOAM
 
 	; VBlank-sensitive operations end.
 	call TrackPlayTime ; keep track of time played
@@ -43,9 +63,9 @@ VBlank::
 	call Random
 	call ReadJoypad
 
-	ldh a, [hVBlankOccurred]
-	and a
-	jr z, .skipZeroing
+	ldh a, [hOverworldFrameState]
+	add a
+	jr c, .skipZeroing
 	xor a
 	ldh [hVBlankOccurred], a
 
@@ -90,9 +110,30 @@ DEF NOT_VBLANKED EQU 1
 
 	ld a, NOT_VBLANKED
 	ldh [hVBlankOccurred], a
+	ldh a, [hOverworldFrameState]
+	add a
+	call c, PrepareOverworldOAM
 .halt
-	halt
 	ldh a, [hVBlankOccurred]
 	and a
-	jr nz, .halt
+	ret z
+	halt
+	nop
+	jr .halt
+
+; Adapted from Shin Poké Red / PureRGB. Build the OAM buffer before DMA.
+PrepareOverworldOAM:
+	push bc
+	push de
+	push hl
+	ldh a, [hLoadedROMBank]
+	ldh [hDelayFrameBank], a
+	farcall PrepareOAMData
+	xor a
+	ldh [hDelayFrameBank], a
+	ld a, OVERWORLD_FRAME_READY
+	ldh [hOverworldFrameState], a
+	pop hl
+	pop de
+	pop bc
 	ret

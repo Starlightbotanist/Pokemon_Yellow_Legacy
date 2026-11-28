@@ -1,4 +1,72 @@
-_AdvancePlayerSprite::
+AdvanceOverworldPlayer::
+	ld a, OVERWORLD_FRAME_BUILDING
+	ldh [hOverworldFrameState], a
+	ld hl, wFlags_0xcd60
+	res 2, [hl]
+	ld a, [wWalkCounter]
+	push af
+	ld a, [wUpdateSpritesEnabled]
+	push af
+	ld a, $ff
+	ld [wUpdateSpritesEnabled], a
+
+	ld a, [wWalkBikeSurfState]
+	dec a ; riding a bike?
+	jr nz, .checkRunningOrSurfing
+	ld a, [wd736]
+	bit 6, a ; jumping a ledge?
+	jr nz, .checkRunningOrSurfing
+	call DoBikeSpeedup
+	call DoBikeSpeedup
+	call DoBikeSpeedup
+	jr .normalAdvance
+.checkRunningOrSurfing
+	ld a, [wNoSprintSteps]
+	and a
+	jr nz, .normalAdvance
+	ld a, [wWalkBikeSurfState]
+	cp 2 ; surfing?
+	jr z, .speedUp
+	ldh a, [hJoyHeld]
+	and B_BUTTON
+	jr z, .normalAdvance
+.speedUp
+	call DoBikeSpeedup
+.normalAdvance
+	ld hl, wNoSprintSteps
+	ld a, [hl]
+	and a
+	jr z, .move
+	dec [hl]
+.move
+	call AdvancePlayerSprite
+	pop af
+	ld [wUpdateSpritesEnabled], a
+	ld a, [wWalkCounter]
+	ld c, a
+	pop af
+	sub c
+	add a
+	jp ScrollBackgroundAndSprites
+
+; Preserve scripted movement and Cycling Road's restrictions at higher speeds.
+DoBikeSpeedup:
+	; Leave the last unit of a tile to the normal advance.
+	ld a, [wWalkCounter]
+	cp 1
+	ret z
+	ld a, [wNPCMovementScriptPointerTableNum]
+	and a
+	ret nz
+	ld a, [wCurMap]
+	cp ROUTE_17
+	jr nz, AdvancePlayerSprite
+	ldh a, [hJoyHeld]
+	and D_UP | D_LEFT | D_RIGHT
+	ret nz
+	; fallthrough
+
+AdvancePlayerSprite:
 	ld a, [wSpritePlayerStateData1YStepVector]
 	ld b, a
 	ld a, [wSpritePlayerStateData1XStepVector]
@@ -18,7 +86,7 @@ _AdvancePlayerSprite::
 .afterUpdateMapCoords
 	ld a, [wWalkCounter] ; walking animation counter
 	cp $07
-	jp nz, .scrollBackgroundAndSprites
+	ret nz
 ; if this is the first iteration of the animation
 	ld a, c
 	cp $01
@@ -139,32 +207,32 @@ _AdvancePlayerSprite::
 	cp $01
 	jr nz, .checkIfMovingNorth2
 ; if moving south
-	call ScheduleSouthRowRedraw
-	jr .scrollBackgroundAndSprites
+	jp ScheduleSouthRowRedraw
 .checkIfMovingNorth2
 	cp $ff
 	jr nz, .checkIfMovingEast2
 ; if moving north
-	call ScheduleNorthRowRedraw
-	jr .scrollBackgroundAndSprites
+	jp ScheduleNorthRowRedraw
 .checkIfMovingEast2
 	ld a, [wSpritePlayerStateData1XStepVector]
 	cp $01
 	jr nz, .checkIfMovingWest2
 ; if moving east
-	call ScheduleEastColumnRedraw
-	jr .scrollBackgroundAndSprites
+	jp ScheduleEastColumnRedraw
 .checkIfMovingWest2
 	cp $ff
-	jr nz, .scrollBackgroundAndSprites
+	ret nz
 ; if moving west
-	call ScheduleWestColumnRedraw
-.scrollBackgroundAndSprites
+	jp ScheduleWestColumnRedraw
+
+ScrollBackgroundAndSprites:
+; a = pixels to scroll, step vectors are -1, 0, or 1.
+	ld d, a
 	ld a, [wSpritePlayerStateData1YStepVector]
-	add a
+	call .scale
 	ld b, a
 	ld a, [wSpritePlayerStateData1XStepVector]
-	add a
+	call .scale
 	ld c, a
 ; shift all the sprites in the direction opposite of the player's motion
 ; so that the player appears to move relative to them
@@ -190,6 +258,16 @@ _AdvancePlayerSprite::
 	ldh a, [hSCX]
 	add c
 	ldh [hSCX], a ; update background scroll X
+	ret
+
+.scale
+	and a
+	ret z
+	bit 7, a
+	ld a, d
+	ret z
+	cpl
+	inc a
 	ret
 
 ; the following four functions are used to move the pointer to the upper left

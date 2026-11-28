@@ -285,7 +285,7 @@ hTileAnimations:: db
 
 hMovingBGTilesCounter1:: db
 
-	ds 1
+hOverworldFrameState:: db
 
 hCurrentSpriteOffset:: db ; multiple of $10
 
@@ -403,7 +403,7 @@ hFieldMoveMonMenuTopMenuItemX:: db
 
 hPikachuSpriteVRAMOffset:: db
 
-	ds 1
+hDelayFrameBank:: db
 
 ; 0 if DMG, != 0 if GBC
 hGBC:: db
