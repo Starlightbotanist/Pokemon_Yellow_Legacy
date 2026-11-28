@@ -46,7 +46,26 @@ AdvanceOverworldPlayer::
 	ld c, a
 	pop af
 	sub c
+	ld c, a
+
+	; Split each two-pixel advance across both display frames, as in
+	; Shin Poké Red / PureRGB. Keep Yellow's logic and follower on their
+	; original tick, including when running, cycling, and surfing.
+	ld a, [wOptions]
+	bit BIT_OVERWORLD_60FPS, a
+	ld a, c
+	jr nz, .smoothScroll
 	add a
+	jp ScrollBackgroundAndSprites
+.smoothScroll
+	push af
+	call ScrollBackgroundAndSprites
+	call DelayFrame
+	ld a, 1
+	ldh [hOverworldExtraFrame], a
+	ld a, OVERWORLD_FRAME_BUILDING
+	ldh [hOverworldFrameState], a
+	pop af
 	jp ScrollBackgroundAndSprites
 
 ; Preserve scripted movement and Cycling Road's restrictions at higher speeds.

@@ -36,7 +36,7 @@ OptionMenuJumpTable:
 	dw OptionsMenu_BattleStyle
 	dw OptionsMenu_SpeakerSettings
 	dw OptionsMenu_GBPrinterBrightness
-	dw OptionsMenu_Dummy
+	dw OptionsMenu_FrameRate
 	dw OptionsMenu_Dummy
 	dw OptionsMenu_Cancel
 
@@ -341,6 +341,30 @@ Func_41e7b:
 	lb de, $60, $0
 	ret
 
+OptionsMenu_FrameRate:
+	ld hl, wOptions
+	ldh a, [hJoy5]
+	and D_LEFT | D_RIGHT
+	jr z, .draw
+	ld a, [hl]
+	xor 1 << BIT_OVERWORLD_60FPS
+	ld [hl], a
+.draw
+	bit BIT_OVERWORLD_60FPS, [hl]
+	ld de, .thirty
+	jr z, .print
+	ld de, .sixty
+.print
+	hlcoord 13, 12
+	call PlaceString
+	and a
+	ret
+
+.thirty
+	db "30 FPS@"
+.sixty
+	db "60 FPS@"
+
 OptionsMenu_Dummy:
 	and a
 	ret
@@ -372,7 +396,7 @@ OptionsControl:
 	scf
 	ret
 .doNotWrapAround
-	cp $4
+	cp $5
 	jr c, .regularIncrement
 	ld [hl], $6
 .regularIncrement
@@ -383,7 +407,7 @@ OptionsControl:
 	ld a, [hl]
 	cp $7
 	jr nz, .doNotMoveCursorToPrintOption
-	ld [hl], $4
+	ld [hl], $5
 	scf
 	ret
 .doNotMoveCursorToPrintOption
@@ -423,7 +447,7 @@ InitOptionsMenu:
 	call PlaceString
 	xor a
 	ld [wOptionsCursorLocation], a
-	ld c, 5 ; the number of options to loop through
+	ld c, 6 ; the number of options to loop through
 .loop
 	push bc
 	call GetOptionPointer ; updates the next option
@@ -444,7 +468,8 @@ AllOptionsText:
 	next "ANIMATION  :"
 	next "BATTLESTYLE:"
 	next "SOUND:"
-	next "PRINT:@"
+	next "PRINT:"
+	next "SCROLL FPS:@"
 
 OptionMenuCancelText:
 	db "CANCEL@"

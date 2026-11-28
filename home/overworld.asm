@@ -41,8 +41,13 @@ EnterMap::
 	ld [wJoyIgnore], a
 
 OverworldLoop::
-	call DelayFrame
+	; Smooth scrolling already waited for one frame during the move.
+	ldh a, [hOverworldExtraFrame]
+	and a
+	call z, DelayFrame
 OverworldLoopLessDelay::
+	xor a
+	ldh [hOverworldExtraFrame], a
 	call DelayFrame
 	call IsSurfingPikachuInParty
 	call LoadGBPal
