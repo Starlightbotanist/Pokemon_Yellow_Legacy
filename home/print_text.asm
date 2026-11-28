@@ -15,7 +15,8 @@ PrintLetterDelay::
 	bit 0, a
 	jr z, .waitOneFrame
 	ld a, [wOptions]
-	and $f
+	and TEXT_DELAY_MASK
+	jr z, .done ; instant text
 	ldh [hFrameCounter], a
 	jr .checkButtons
 .waitOneFrame

@@ -146,6 +146,7 @@ These videos also provide an overview of the hack and the ideology behind it:
     - [Overworld sprite timing](https://github.com/Vortyne/pureRGB/commit/6be1f6c860978b93a5adf5a65a28ca7d0dab91cd)
     - [Multiple-level-up learnset skipping bug fix](https://github.com/Vortyne/pureRGB/commit/9c38ff4a1afb8c0773202b37c8b9068b4b9f4354)
     - [Move overworld tile anim code out of home bank](https://github.com/Vortyne/pureRGB/commit/09c037f5df39cd99fe4e13b4d5fee8ed86206e7b)
+- RainbowMetalPigeon and Chatot4444 - [Extreme Yellow instant-text option](https://github.com/RainbowMetalPigeon/ExtremeYellow/commit/72e763039f42b15e90ef880e570c266687255eac)
 - Pgattic:
     - [Running Shoes (This required some extra work for yellow if you want to implement)](https://github.com/pret/pokered/wiki/Running-Shoes)
     - [Remove Artificial Save Delay](https://github.com/pret/pokered/wiki/Remove-Artificial-Save-Delay)

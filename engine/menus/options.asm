@@ -50,7 +50,7 @@ OptionsMenu_TextSpeed:
 	jr .nonePressed
 .pressedRight
 	ld a, c
-	cp $2
+	cp $3
 	jr c, .increase
 	ld c, $ff
 .increase
@@ -61,14 +61,14 @@ OptionsMenu_TextSpeed:
 	ld a, c
 	and a
 	jr nz, .decrease
-	ld c, $3
+	ld c, $4
 .decrease
 	dec c
 	ld a, d
 .save
 	ld b, a
 	ld a, [wOptions]
-	and $f0
+	and $ff ^ TEXT_DELAY_MASK
 	or b
 	ld [wOptions], a
 .nonePressed
@@ -79,41 +79,48 @@ OptionsMenu_TextSpeed:
 	ld e, [hl]
 	inc hl
 	ld d, [hl]
-	hlcoord 14, 2
+	hlcoord 12, 2
 	call PlaceString
 	and a
 	ret
 
 TextSpeedStringsPointerTable:
+	dw InstantText
 	dw FastText
 	dw MidText
 	dw SlowText
 
+InstantText:
+	db "INSTANT@"
 FastText:
-	db "FAST@"
+	db "FAST   @"
 MidText:
-	db "MID @"
+	db "MID    @"
 SlowText:
-	db "SLOW@"
+	db "SLOW   @"
 
 GetTextSpeed:
 	ld a, [wOptions]
-	and $f
-	cp $5
+	and TEXT_DELAY_MASK
+	jr z, .instantTextOption
+	cp TEXT_DELAY_SLOW
 	jr z, .slowTextOption
-	cp $1
+	cp TEXT_DELAY_FAST
 	jr z, .fastTextOption
-; mid text option
-	ld c, $1
-	lb de, 1, 5
+	ld c, 2
+	lb de, TEXT_DELAY_FAST, TEXT_DELAY_SLOW
 	ret
 .slowTextOption
-	ld c, $2
-	lb de, 3, 1
+	ld c, 3
+	lb de, TEXT_DELAY_MEDIUM, TEXT_DELAY_INSTANT
 	ret
 .fastTextOption
-	ld c, $0
-	lb de, 5, 3
+	ld c, 1
+	lb de, TEXT_DELAY_INSTANT, TEXT_DELAY_MEDIUM
+	ret
+.instantTextOption
+	ld c, 0
+	lb de, TEXT_DELAY_SLOW, TEXT_DELAY_FAST
 	ret
 
 OptionsMenu_BattleAnimations:
@@ -433,7 +440,7 @@ InitOptionsMenu:
 	ret
 
 AllOptionsText:
-	db "TEXT SPEED :"
+	db "TXT SPEED:"
 	next "ANIMATION  :"
 	next "BATTLESTYLE:"
 	next "SOUND:"
