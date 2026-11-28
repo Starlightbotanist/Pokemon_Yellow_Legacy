@@ -53,6 +53,9 @@ CopyVideoData::
 
 	ld a, b
 	call BankswitchCommon
+	ldh a, [hMapLoadWithLCDOn]
+	and a
+	jr nz, .mapLoad
 
 	ld a, e
 	ldh [hVBlankCopySource], a
@@ -72,6 +75,7 @@ CopyVideoData::
 .done
 	ldh [hVBlankCopySize], a
 	call DelayFrame
+.restore
 	pop af
 	call BankswitchCommon
 	pop af
@@ -86,6 +90,49 @@ CopyVideoData::
 	sub 8
 	ld c, a
 	jr .loop
+.mapLoad
+	; Convert the tile count to bytes and use the same copy as map rows.
+	ld a, c
+	swap a
+	ld c, a
+	and $f
+	ld b, a
+	xor c
+	ld c, a
+	push hl
+	ld h, d
+	ld l, e
+	pop de
+	call CopyMapDataToVRAM
+	jr .restore
+
+CopyMapDataToVRAM::
+; Copy an even number of bytes from hl to de with the LCD and interrupts on.
+; From Shin Poké Red / PureRGB. Once STAT shows HBlank or VBlank, the two
+; writes fit before the next Mode 3, including at the end of HBlank.
+	srl b
+	rr c
+	ld a, b
+	or c
+	ret z
+.loop
+	di
+.waitForVRAM
+	ldh a, [rSTAT]
+	and %10
+	jr nz, .waitForVRAM
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld a, [hli]
+	ld [de], a
+	ei
+	inc de
+	dec bc
+	ld a, b
+	or c
+	jr nz, .loop
+	ret
 
 CopyVideoDataDouble::
 ; Wait for the next VBlank, then copy c 1bpp

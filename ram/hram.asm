@@ -390,7 +390,7 @@ hLCDCPointer:: db
 hJoyInput:: db
 
 hOverworldExtraFrame:: db
-	ds 1
+hMapLoadWithLCDOn:: db
 
 hDisableJoypadPolling:: db
 

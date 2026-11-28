@@ -40,7 +40,9 @@ VBlank::
 	call nc, RedrawRowOrColumn
 	call VBlankCopy
 	call VBlankCopyDouble
-	call UpdateMovingBgTiles
+	ldh a, [hMapLoadWithLCDOn]
+	and a
+	call z, UpdateMovingBgTiles
 	ldh a, [hOverworldFrameState]
 	add a
 	jr c, .skipOAM

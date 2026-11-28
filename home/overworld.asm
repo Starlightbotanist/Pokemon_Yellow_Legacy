@@ -654,26 +654,8 @@ CheckMapConnections::
 .didNotEnterConnectedMap
 	jp OverworldLoop
 
-; function to play a sound when changing maps
 PlayMapChangeSound::
-	ld a, [wCurMapTileset]
-	cp FACILITY
-	jr z, .didNotGoThroughDoor
-	cp CEMETERY
-	jr z, .didNotGoThroughDoor
-	lda_coord 8, 8 ; upper left tile of the 4x4 square the player's sprite is standing on
-	cp $0b ; door tile in tileset 0
-	jr nz, .didNotGoThroughDoor
-	ld a, SFX_GO_INSIDE
-	jr .playSound
-.didNotGoThroughDoor
-	ld a, SFX_GO_OUTSIDE
-.playSound
-	call PlaySound
-	ld a, [wMapPalOffset]
-	and a
-	ret nz
-	jp GBFadeOutToBlack
+	farjp _PlayMapChangeSound
 
 CheckIfInOutsideMap::
 ; If the player is in an outside map (a town or route), set the z flag
@@ -853,13 +835,14 @@ INCLUDE "data/tilesets/bike_riding_tilesets.asm"
 ; load the tile pattern data of the current tileset into VRAM
 LoadTilesetTilePatternData::
 	ld a, [wTilesetGfxPtr]
-	ld l, a
+	ld e, a
 	ld a, [wTilesetGfxPtr + 1]
-	ld h, a
-	ld de, vTileset
-	ld bc, $600
+	ld d, a
+	ld hl, vTileset
+	ld c, $60
 	ld a, [wTilesetBank]
-	jp FarCopyData
+	ld b, a
+	jp CopyVideoDataAlternate
 
 ; this loads the current maps complete tile map (which references blocks, not individual tiles) to C6E8
 ; it can also load partial tile maps of connected maps into a border of length 3 around the current map
@@ -1954,7 +1937,14 @@ CopySignData::
 LoadMapData::
 	ldh a, [hLoadedROMBank]
 	push af
+	ldh a, [hMapLoadWithLCDOn]
+	and a
+	jr nz, .lcdOn
 	call DisableLCD
+	jr .load
+.lcdOn
+	farcall PrepareLCDOnMapLoad
+.load
 	call ResetMapVariables
 	call LoadTextBoxTilePatterns
 	call LoadMapHeader
@@ -1963,7 +1953,9 @@ LoadMapData::
 	call CopyMapViewToVRAM
 	ld a, $01
 	ld [wUpdateSpritesEnabled], a
-	call EnableLCD
+	ldh a, [hMapLoadWithLCDOn]
+	and a
+	call z, EnableLCD
 	ld b, SET_PAL_OVERWORLD
 	call RunPaletteCommand
 	call LoadPlayerSpriteGraphics
@@ -1973,9 +1965,13 @@ LoadMapData::
 	ld a, [wFlags_D733]
 	bit 1, a
 	jr nz, .restoreRomBank
-	call UpdateMusic6Times ; music related
-	call PlayDefaultMusicFadeOutCurrent ; music related
+	ldh a, [hMapLoadWithLCDOn]
+	and a
+	call z, UpdateMusic6Times ; compensate for time with the LCD off
+	call PlayDefaultMusicFadeOutCurrent
 .restoreRomBank
+	xor a
+	ldh [hMapLoadWithLCDOn], a
 	pop af
 	call BankswitchCommon
 	ret
@@ -2029,28 +2025,9 @@ ResetMapVariables::
 	ret
 
 CopyMapViewToVRAM::
-; copy current map view to VRAM
 	ld de, vBGMap0
 CopyMapViewToVRAM2:
-	ld hl, wTileMap
-	ld b, SCREEN_HEIGHT
-.vramCopyLoop
-	ld c, SCREEN_WIDTH
-.vramCopyInnerLoop
-	ld a, [hli]
-	ld [de], a
-	inc e
-	dec c
-	jr nz, .vramCopyInnerLoop
-	ld a, BG_MAP_WIDTH - SCREEN_WIDTH
-	add e
-	ld e, a
-	jr nc, .noCarry
-	inc d
-.noCarry
-	dec b
-	jr nz, .vramCopyLoop
-	ret
+	farjp _CopyMapViewToVRAM
 
 ; function to switch to the ROM bank that a map is stored in
 ; Input: a = map number

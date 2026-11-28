@@ -34,6 +34,7 @@ GBPalNormal::
 GBPalWhiteOut::
 ; White out all palettes.
 	xor a
+SetAllGBPalettes::
 	ldh [rBGP], a
 	ldh [rOBP0], a
 	ldh [rOBP1], a

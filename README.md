@@ -125,6 +125,7 @@ These videos also provide an overview of the hack and the ideology behind it:
     - [Faster Spinners](https://github.com/PlagueVonKarma/kep-hack/commit/7c5c2a3047dd74b9ed014053172e0222b49d486b)
     - [Shorter Exp All Message](https://github.com/pret/pokered/wiki/Experience-System-&-Exp.-All-Enhancements-(Single-message,-etc))
 - Jojobear13:
+    - [LCD-on map loading](https://github.com/jojobear13/shinpokered/commit/0bb5de0984d1f0ff1024f55d66bee5690f6464e0)
     - [Prepare sprite data before VBlank DMA, inspired by Drenn](https://github.com/jojobear13/shinpokered/commit/707164a7bb2f640e92390cabe029ef657ac5993a)
     - [Box full reminder ](https://github.com/jojobear13/shinpokered/commit/7223a046997168913e67444b509ec15462bc7ec1)
     - [Player animation is faster when running](https://github.com/jojobear13/shinpokered/commit/34b1776a54c7617f749e8ca2757721d58a59c150)
@@ -143,6 +144,7 @@ These videos also provide an overview of the hack and the ideology behind it:
     - [Fix No Mon Scenarios Softlock](https://github.com/pret/pokered/wiki/Fix-No-Mon-Scenarios-Softlock)
     - [Collision check when Jumping a Ledge](https://github.com/pret/pokered/wiki/Collision-check-when-Jumping-a-Ledge)
 - Vortyne:
+    - [Map loading with scoped VRAM copies](https://github.com/Vortyne/pureRGB/commit/49bdadf3e8f5a6b4f7f571b84d034a1f6838ecb3)
     - [Overworld sprite timing](https://github.com/Vortyne/pureRGB/commit/6be1f6c860978b93a5adf5a65a28ca7d0dab91cd) and [60 FPS scrolling](https://github.com/Vortyne/pureRGB/commit/92dee044cedc0e137bc6d8cd999b5b5fdbe74888)
     - [Multiple-level-up learnset skipping bug fix](https://github.com/Vortyne/pureRGB/commit/9c38ff4a1afb8c0773202b37c8b9068b4b9f4354)
     - [Move overworld tile anim code out of home bank](https://github.com/Vortyne/pureRGB/commit/09c037f5df39cd99fe4e13b4d5fee8ed86206e7b)
