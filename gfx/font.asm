@@ -2,6 +2,33 @@ PokemonLogoJapanGraphics: INCBIN "gfx/title/pokemon_logo_japan.2bpp"
 FontGraphics:: INCBIN "gfx/font/font.1bpp"
 FontGraphicsEnd::
 
+LoadBattleFontWithLCDOn::
+	ld hl, FontGraphics
+	ld de, vFont
+	ld bc, FontGraphicsEnd - FontGraphics
+.copyRow
+	di
+.waitForVRAM
+	ldh a, [rSTAT]
+	and %10
+	jr nz, .waitForVRAM
+	ld a, [hli]
+	ld [de], a
+	inc de
+	ld [de], a
+	ei
+	inc de
+	dec bc
+	ld a, b
+	or c
+	jr nz, .copyRow
+
+	; The experience bar occupies part of the font's tile range.
+	ld hl, EXPBarGraphics
+	ld de, vChars1 tile $40
+	ld bc, EXPBarGraphicsEnd - EXPBarGraphics
+	jp CopyMapDataToVRAM
+
 ABTiles: INCBIN "gfx/font/AB.2bpp"
 
 HpBarAndStatusGraphics:: INCBIN "gfx/font/font_battle_extra.2bpp"

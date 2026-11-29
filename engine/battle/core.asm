@@ -14,14 +14,26 @@ SlidePlayerAndEnemySilhouettesOnScreen:
 	hlcoord 1, 5
 	lb bc, 3, 7
 	call ClearScreenArea
-	call DisableLCD
-	call LoadFontTilePatterns
-	call LoadHudAndHpBarAndStatusTilePatterns
+	; Keep the transition's black palette visible while staging the
+	; silhouettes. Turning the LCD off here produces a white flash.
+	xor a
+	ldh [hAutoBGTransferEnabled], a
+	ldh [hTileAnimations], a
+	; The transition already loaded the HUD. Transfer the font during
+	; HBlank as well as VBlank to shorten the blackout before the slide.
+	callfar LoadBattleFontWithLCDOn
 	ld hl, vBGMap0
-	ld bc, BG_MAP_WIDTH * BG_MAP_HEIGHT
+	ld bc, BG_MAP_WIDTH * BG_MAP_HEIGHT / 2
 .clearBackgroundLoop
+	di
+.waitForVRAM
+	ldh a, [rSTAT]
+	and %10
+	jr nz, .waitForVRAM
 	ld a, " "
 	ld [hli], a
+	ld [hli], a
+	ei
 	dec bc
 	ld a, b
 	or c
@@ -31,14 +43,12 @@ SlidePlayerAndEnemySilhouettesOnScreen:
 	ld de, vBGMap0
 	ld b, SCREEN_HEIGHT
 .copyRowLoop
+	push bc
+	ld b, 0
 	ld c, SCREEN_WIDTH
-.copyColumnLoop
-	ld a, [hli]
-	ld [de], a
-	inc e
-	dec c
-	jr nz, .copyColumnLoop
-	ld a, 12 ; number of off screen tiles to the right of screen in VRAM
+	call CopyMapDataToVRAM
+	pop bc
+	ld a, BG_MAP_WIDTH - SCREEN_WIDTH
 	add e ; skip the off screen tiles
 	ld e, a
 	jr nc, .noCarry
@@ -46,18 +56,14 @@ SlidePlayerAndEnemySilhouettesOnScreen:
 .noCarry
 	dec b
 	jr nz, .copyRowLoop
-	call EnableLCD
 	ld a, $90
 	ldh [hWY], a
 	ldh [rWY], a
 	xor a
-	ldh [hTileAnimations], a
 	ldh [hSCY], a
 	dec a
 	ld [wUpdateSpritesEnabled], a
 	call Delay3
-	xor a
-	ldh [hAutoBGTransferEnabled], a
 	ld b, $70
 	ld c, $90
 	ld a, c
