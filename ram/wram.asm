@@ -1845,7 +1845,11 @@ wSavedSpriteScreenX:: db
 wSavedSpriteMapY:: db
 wSavedSpriteMapX:: db
 
-	ds 5
+; Half of the last Pikachu follow movement, for the first 60 FPS frame.
+wPikachuFollowHalfStepY:: db
+wPikachuFollowHalfStepX:: db
+
+	ds 3
 
 wWhichPrize:: db
 

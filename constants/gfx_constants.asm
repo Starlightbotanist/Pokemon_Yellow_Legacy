@@ -49,4 +49,5 @@ DEF NUM_TILEMAPS EQU const_value
 
 ; A camera step publishes scroll, the newly exposed map tiles, and OAM together.
 DEF OVERWORLD_FRAME_BUILDING EQU $80
+DEF OVERWORLD_FRAME_BUILDING_MIDPOINT EQU $c0
 DEF OVERWORLD_FRAME_READY    EQU $01

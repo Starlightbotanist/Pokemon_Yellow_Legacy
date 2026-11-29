@@ -184,6 +184,25 @@ GetSpriteScreenXY:
 	ldh a, [hSpriteScreenX]
 	and $f0
 	ld [de], a  ; [x#SPRITESTATEDATA1_XADJUSTED]
+
+	ld a, e
+	cp LOW(wSpritePikachuStateData1XAdjusted)
+	ret nz
+	ldh a, [hOverworldFrameState]
+	cp OVERWORLD_FRAME_BUILDING_MIDPOINT
+	ret nz
+	; The follower has already advanced for the whole movement tick.
+	; Draw the halfway position without changing collision coordinates.
+	push hl
+	ld hl, wPikachuFollowHalfStepY
+	ldh a, [hSpriteScreenY]
+	sub [hl]
+	ldh [hSpriteScreenY], a
+	inc hl
+	ldh a, [hSpriteScreenX]
+	sub [hl]
+	ldh [hSpriteScreenX], a
+	pop hl
 	ret
 
 Func_4a7b:

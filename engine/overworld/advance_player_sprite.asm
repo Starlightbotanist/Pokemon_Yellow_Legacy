@@ -60,6 +60,8 @@ AdvanceOverworldPlayer::
 .smoothScroll
 	push af
 	call ScrollBackgroundAndSprites
+	ld a, OVERWORLD_FRAME_BUILDING_MIDPOINT
+	ldh [hOverworldFrameState], a
 	call DelayFrame
 	ld a, 1
 	ldh [hOverworldExtraFrame], a

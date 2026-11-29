@@ -926,11 +926,13 @@ DoubleAddPikachuStepVectorToScreenPixelCoords:
 	add hl, bc
 	ld a, [hli]
 	add a
+	ld [wPikachuFollowHalfStepY], a
 	add a
 	add [hl]
 	ld [hli], a
 	ld a, [hli]
 	add a
+	ld [wPikachuFollowHalfStepX], a
 	add a
 	add [hl]
 	ld [hl], a
@@ -940,10 +942,12 @@ AddPikachuStepVectorToScreenPixelCoords:
 	ld hl, wSpritePikachuStateData1YStepVector - wSpritePikachuStateData1
 	add hl, bc
 	ld a, [hli]
+	ld [wPikachuFollowHalfStepY], a
 	add a
 	add [hl]
 	ld [hli], a
 	ld a, [hli]
+	ld [wPikachuFollowHalfStepX], a
 	add a
 	add [hl]
 	ld [hli], a
