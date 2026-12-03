@@ -91,21 +91,19 @@ SlidePlayerAndEnemySilhouettesOnScreen:
 	dec c
 	dec c
 	jr nz, .slideSilhouettesLoop
-	ld a, $1
-	ldh [hAutoBGTransferEnabled], a
 	ld a, $31
 	ldh [hStartTileID], a
 	hlcoord 1, 5
 	predef CopyUncompressedPicToTilemap
-	xor a
-	ldh [hWY], a
-	ldh [rWY], a
-	inc a
+	; Fill the window tilemap before revealing it on the next VBlank.
+	ld a, $1
 	ldh [hAutoBGTransferEnabled], a
 	call Delay3
+	call HideSprites
+	xor a
+	ldh [hWY], a
 	ld b, SET_PAL_BATTLE
 	call RunPaletteCommand
-	call HideSprites
 	jpfar PrintBeginningBattleText
 
 ; when a battle is starting, silhouettes of the player's pic and the enemy's pic are slid onto the screen
