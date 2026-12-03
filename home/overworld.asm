@@ -296,6 +296,7 @@ OverworldLoopLessDelay::
 	and a
 	jr z, AllPokemonFainted
 .noFaintCheck
+	farcall BlackoutForLCDOnMapLoad
 	ld c, 10
 	call DelayFrames
 	jp EnterMap
@@ -705,7 +706,7 @@ MapEntryAfterBattle::
 	farcall IsPlayerStandingOnWarp ; for enabling warp testing after collisions
 	ld a, [wMapPalOffset]
 	and a
-	jp z, GBFadeInFromWhite
+	jp z, GBFadeInFromBlack
 	jp LoadGBPal
 
 HandleBlackOut::

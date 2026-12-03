@@ -73,7 +73,9 @@ EndOfBattle:
 	ld hl, wd72c
 	set 0, [hl]
 	call WaitForSoundToFinish
-	call GBPalWhiteOut
+	ld a, [wLinkState]
+	cp LINK_STATE_BATTLING
+	call z, GBPalWhiteOut
 	ld a, $ff
 	ld [wDestinationWarpID], a
 	ret

@@ -16,14 +16,15 @@ _PlayMapChangeSound::
 	call PlaySound
 	ld a, [wMapPalOffset]
 	and a
-	jr nz, .darkMap
+	jr nz, BlackoutForLCDOnMapLoad
 	call GBFadeOutToBlack
-	jr .startMapLoad
-.darkMap
-	; Keep the graphics hidden while changing maps in a dark area.
+	jr StartLCDOnMapLoad
+
+BlackoutForLCDOnMapLoad::
+	; Hide graphics while returning from a battle or changing dark maps.
 	ld a, $ff
 	call SetAllGBPalettes
-.startMapLoad
+StartLCDOnMapLoad:
 	ld a, TRUE
 	ldh [hMapLoadWithLCDOn], a
 	ret
